@@ -3,6 +3,7 @@ import { batchProcessor } from "../services/batchProcessor";
 import { n8nClient } from "../services/n8nClient";
 import { storage } from "../storage";
 import { appendResearchedTag } from "../utils/contactTags";
+import { mergeResearchNotes } from "../utils/researchNotes";
 
 const router = Router();
 
@@ -156,8 +157,9 @@ router.post("/:jobId/retry/:contactId", async (req, res) => {
     const research = researchResult.research || researchResult.profileInsight || "";
 
     const newTags = appendResearchedTag(contact.tags);
+    const notes = mergeResearchNotes(contact.notes, research);
     await storage.updateContact(contactId, userId, {
-      notes: research ? `[AI Research]\n${research}` : undefined,
+      ...(notes !== undefined ? { notes } : {}),
       tags: newTags,
     });
 

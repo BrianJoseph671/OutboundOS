@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import { n8nClient, type ResearchResponse } from "./n8nClient";
 import { storage } from "../storage";
 import { appendResearchedTag } from "../utils/contactTags";
+import { mergeResearchNotes } from "../utils/researchNotes";
 
 export type JobStatus = "pending" | "processing" | "completed" | "failed";
 export type ContactStatus = "pending" | "processing" | "completed" | "failed";
@@ -176,8 +177,9 @@ class BatchProcessor extends EventEmitter {
 
       const existing = await storage.getContact(contact.id, userId);
       const newTags = existing ? appendResearchedTag(existing.tags) : "researched";
+      const notes = mergeResearchNotes(existing?.notes, research);
       await storage.updateContact(contact.id, userId, {
-        notes: research ? `[AI Research]\n${research}` : undefined,
+        ...(notes !== undefined ? { notes } : {}),
         tags: newTags,
       });
 
